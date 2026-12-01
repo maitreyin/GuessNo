@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GuessNo</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <p class="eyebrow">A little number game</p>
+        <h1>GuessNo</h1>
+        <p>Pick a mode and play with a number from 1 to 100.</p>
+      </header>
+
+      <section class="games" aria-label="Game modes">
+        <article class="card">
+          <h2>You guess</h2>
+          <p>The server has a secret number. Find it with higher-or-lower hints.</p>
+          <form id="user-form">
+            <label for="user-guess">Your guess</label>
+            <div class="input-row">
+              <input id="user-guess" name="guess" type="number" min="1" max="100" required>
+              <button type="submit">Guess</button>
+            </div>
+          </form>
+          <p id="user-message" class="message" aria-live="polite">Make your first guess.</p>
+        </article>
+
+        <article class="card">
+          <h2>Server guesses</h2>
+          <p>Think of a number. Tell the server if its guess should be higher or lower.</p>
+          <p id="ai-message" class="message" aria-live="polite">Ready when you are.</p>
+          <div class="button-row">
+            <button id="ai-start" type="button">Start</button>
+            <button id="ai-higher" type="button" disabled>Higher</button>
+            <button id="ai-lower" type="button" disabled>Lower</button>
+            <button id="ai-correct" type="button" disabled>Correct</button>
+          </div>
+        </article>
+      </section>
+
+      <button id="reset" class="reset-button" type="button">Reset both games</button>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
