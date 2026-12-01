@@ -3,45 +3,108 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>GuessNo</title>
-    <link rel="stylesheet" href="/styles.css">
+    <meta name="theme-color" content="#fbf7f0">
+    <title>GuessNo — The Cozy Guessing Club</title>
+    <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
     <main class="page">
-      <header class="intro">
-        <p class="eyebrow">A little number game</p>
-        <h1>GuessNo</h1>
-        <p>Pick a mode and play with a number from 1 to 100.</p>
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="GuessNo home">
+          <span class="brand-mark" aria-hidden="true">✿</span>
+          <span class="brand-name">guessno<span class="brand-period">.</span><small>the cozy guessing club</small></span>
+        </a>
+        <span class="range-chip"><span class="live-dot" aria-hidden="true"></span> Numbers 1–100</span>
       </header>
 
-      <section class="games" aria-label="Game modes">
-        <article class="card">
-          <h2>You guess</h2>
-          <p>The server has a secret number. Find it with higher-or-lower hints.</p>
-          <form id="user-form">
-            <label for="user-guess">Your guess</label>
-            <div class="input-row">
-              <input id="user-guess" name="guess" type="number" min="1" max="100" required>
-              <button type="submit">Guess</button>
+      <section class="intro">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> A tiny game of intuition <span aria-hidden="true">✦</span></p>
+        <h1>Ready, set, <span>guess!</span></h1>
+        <p>Pick a game, trust your hunch, and see what happens.</p>
+      </section>
+
+      <nav class="mode-switch" aria-label="Choose a game mode">
+        <button class="mode-button is-active" type="button" data-mode="user" aria-pressed="true">
+          <span class="mode-icon" aria-hidden="true">☝</span>
+          <span>I Guess the Number</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="ai" aria-pressed="false">
+          <span class="mode-icon" aria-hidden="true">🤖</span>
+          <span>Computer Guesses My Number</span>
+        </button>
+      </nav>
+
+      <section class="games" aria-label="Number guessing game">
+        <article id="user-panel" class="card game-panel">
+          <div class="card-topline">
+            <span class="turn-label"><span class="turn-dot" aria-hidden="true"></span> Your turn</span>
+            <span class="round-label">ROUND <strong>01</strong></span>
+          </div>
+          <div class="game-layout">
+            <div class="game-copy">
+              <p class="card-kicker">I’m thinking of a number...</p>
+              <h2>Find my<br><span>secret number.</span></h2>
+              <p class="description">Take a guess from 1 to 100. I’ll give you a little nudge in the right direction.</p>
+              <form id="user-form">
+                <label for="user-guess">What’s your hunch?</label>
+                <div class="input-row">
+                  <input id="user-guess" name="guess" type="number" min="1" max="100" placeholder="e.g. 42" required>
+                  <button class="action-button" type="submit">Make a guess <span aria-hidden="true">↗</span></button>
+                </div>
+              </form>
+              <p id="user-message" class="message" aria-live="polite">Ready when you are, number detective!</p>
+              <p class="attempts"><span class="attempt-star" aria-hidden="true">✦</span> Guesses <strong id="user-attempts">0</strong></p>
             </div>
-          </form>
-          <p id="user-message" class="message" aria-live="polite">Make your first guess.</p>
+            <div class="number-art user-art" aria-hidden="true">
+              <span class="art-sparkle sparkle-one">✦</span>
+              <span class="art-sparkle sparkle-two">✧</span>
+              <div class="number-orb">
+                <span class="orb-caption">YOUR GUESS</span>
+                <strong id="user-last-guess">?</strong>
+                <span class="orb-foot">out of 100</span>
+              </div>
+              <span class="art-sticker">good luck! <span>♡</span></span>
+            </div>
+          </div>
         </article>
 
-        <article class="card">
-          <h2>Server guesses</h2>
-          <p>Think of a number. Tell the server if its guess should be higher or lower.</p>
-          <p id="ai-message" class="message" aria-live="polite">Ready when you are.</p>
-          <div class="button-row">
-            <button id="ai-start" type="button">Start</button>
-            <button id="ai-higher" type="button" disabled>Higher</button>
-            <button id="ai-lower" type="button" disabled>Lower</button>
-            <button id="ai-correct" type="button" disabled>Correct</button>
+        <article id="ai-panel" class="card game-panel" hidden>
+          <div class="card-topline">
+            <span class="turn-label"><span class="turn-dot mint-dot" aria-hidden="true"></span> Your secret, my turn</span>
+            <span class="round-label">ROUND <strong>01</strong></span>
+          </div>
+          <div class="game-layout">
+            <div class="game-copy">
+              <p class="card-kicker">Keep your number secret...</p>
+              <h2>Can I guess<br><span>what you’re thinking?</span></h2>
+              <p class="description">Pick a number from 1 to 100. I’ll make a guess—just tell me if I should go higher, lower, or if I got it.</p>
+              <p id="ai-message" class="message" aria-live="polite">Ready? Think of your number and let’s play!</p>
+              <div class="button-row">
+                <button id="ai-start" class="action-button" type="button">Let’s play <span aria-hidden="true">↗</span></button>
+                <button id="ai-higher" class="action-button feedback-button" type="button" disabled>Higher ↑</button>
+                <button id="ai-lower" class="action-button feedback-button" type="button" disabled>Lower ↓</button>
+                <button id="ai-correct" class="action-button correct-button" type="button" disabled>That’s it! <span aria-hidden="true">♡</span></button>
+              </div>
+              <p class="attempts"><span class="attempt-star" aria-hidden="true">✦</span> Guesses <strong id="ai-attempts">0</strong></p>
+            </div>
+            <div class="number-art ai-art" aria-hidden="true">
+              <span class="art-sparkle sparkle-one">✦</span>
+              <span class="art-sparkle sparkle-two">✧</span>
+              <div class="number-orb">
+                <span class="orb-caption">IS IT...</span>
+                <strong id="ai-current-guess">?</strong>
+                <span class="orb-foot">your number?</span>
+              </div>
+              <span class="art-sticker">hmm... <span>☁</span></span>
+            </div>
           </div>
         </article>
       </section>
 
-      <button id="reset" class="reset-button" type="button">Reset both games</button>
+      <footer class="page-footer">
+        <button id="reset" class="reset-button" type="button"><span aria-hidden="true">↻</span> Start fresh</button>
+        <p>Made for little moments of fun <span aria-hidden="true">♡</span></p>
+      </footer>
     </main>
     <script src="/app.js" defer></script>
   </body>

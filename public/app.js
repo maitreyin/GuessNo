@@ -1,6 +1,15 @@
 const userForm = document.querySelector("#user-form");
 const userMessage = document.querySelector("#user-message");
 const aiMessage = document.querySelector("#ai-message");
+const userAttempts = document.querySelector("#user-attempts");
+const aiAttempts = document.querySelector("#ai-attempts");
+const userLastGuess = document.querySelector("#user-last-guess");
+const aiCurrentGuess = document.querySelector("#ai-current-guess");
+const modeButtons = document.querySelectorAll(".mode-button");
+const panels = {
+  user: document.querySelector("#user-panel"),
+  ai: document.querySelector("#ai-panel")
+};
 const aiButtons = {
   higher: document.querySelector("#ai-higher"),
   lower: document.querySelector("#ai-lower"),
@@ -20,21 +29,57 @@ async function postJson(url, body) {
   return data;
 }
 
+function setMode(mode) {
+  Object.entries(panels).forEach(([name, panel]) => {
+    panel.hidden = name !== mode;
+  });
+  modeButtons.forEach((button) => {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
 function setAiButtons(enabled) {
   Object.values(aiButtons).forEach((button) => {
     button.disabled = !enabled;
   });
 }
 
+function celebrate(panel) {
+  const hues = [4, 35, 75, 135, 175, 315];
+  for (let index = 0; index < 26; index += 1) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.setAttribute("aria-hidden", "true");
+    piece.style.setProperty("--x", `${Math.round(Math.random() * 300 - 150)}px`);
+    piece.style.setProperty("--y", `${Math.round(Math.random() * -180 - 35)}px`);
+    piece.style.setProperty("--spin", `${Math.round(Math.random() * 720 - 360)}deg`);
+    piece.style.setProperty("--hue", hues[index % hues.length]);
+    panel.append(piece);
+    window.setTimeout(() => piece.remove(), 1200);
+  }
+}
+
+modeButtons.forEach((button) => {
+  button.addEventListener("click", () => setMode(button.dataset.mode));
+});
+
 userForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const guess = Number(new FormData(userForm).get("guess"));
   try {
     const data = await postJson("/api/user-guess", { guess });
-    const message = data.result === "win"
-      ? `You got it in ${data.attempts} ${data.attempts === 1 ? "guess" : "guesses"}!`
-      : `${data.result === "higher" ? "Go higher" : "Go lower"}. Attempts: ${data.attempts}.`;
-    userMessage.textContent = message;
+    userLastGuess.textContent = guess;
+    userAttempts.textContent = data.attempts;
+    if (data.result === "win") {
+      userMessage.textContent = `You found it! Such a clever number detective! 🎉`;
+      celebrate(panels.user);
+    } else {
+      userMessage.textContent = data.result === "higher"
+        ? "A little higher! You’re getting warmer. 🌷"
+        : "A little lower! Keep that hunch going. 🍓";
+    }
   } catch (error) {
     userMessage.textContent = error.message;
   }
@@ -44,10 +89,13 @@ async function sendAiFeedback(feedback) {
   setAiButtons(false);
   try {
     const data = await postJson("/api/ai-guess", { feedback });
+    aiCurrentGuess.textContent = data.guess;
+    aiAttempts.textContent = data.attempts;
     if (data.result === "win") {
-      aiMessage.textContent = `The server got it: ${data.guess} (${data.attempts} guesses).`;
+      aiMessage.textContent = `Yay, I found your number: ${data.guess}! 🎊`;
+      celebrate(panels.ai);
     } else {
-      aiMessage.textContent = `Is your number ${data.guess}? (Guess ${data.attempts})`;
+      aiMessage.textContent = `Is your number ${data.guess}? 🤔`;
       setAiButtons(true);
     }
   } catch (error) {
@@ -63,8 +111,12 @@ Object.entries(aiButtons).forEach(([feedback, button]) => {
 document.querySelector("#reset").addEventListener("click", async () => {
   try {
     await postJson("/api/reset", {});
-    userMessage.textContent = "Make your first guess.";
-    aiMessage.textContent = "Ready when you are.";
+    userMessage.textContent = "Ready when you are, little number detective!";
+    aiMessage.textContent = "Keep your number secret. I’m ready to guess!";
+    userAttempts.textContent = "0";
+    aiAttempts.textContent = "0";
+    userLastGuess.textContent = "?";
+    aiCurrentGuess.textContent = "?";
     userForm.reset();
     setAiButtons(false);
   } catch (error) {
