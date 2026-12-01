@@ -34,6 +34,28 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get("/api/state", (req, res) => {
+  const userGame = req.session.userGame;
+  const aiGame = req.session.aiGame;
+
+  res.json({
+    user: userGame
+      ? {
+          attempts: userGame.attempts,
+          lastGuess: userGame.lastGuess,
+          status: userGame.finished ? "won" : "playing"
+        }
+      : { attempts: 0, lastGuess: null, status: "idle" },
+    ai: aiGame
+      ? {
+          attempts: aiGame.attempts,
+          guess: aiGame.guess,
+          status: aiGame.finished ? "won" : "playing"
+        }
+      : { attempts: 0, guess: null, status: "idle" }
+  });
+});
+
 app.post("/api/user-guess", (req, res) => {
   const guess = req.body && req.body.guess;
   if (!Number.isInteger(guess) || guess < 1 || guess > 100) {
@@ -44,12 +66,14 @@ app.post("/api/user-guess", (req, res) => {
     req.session.userGame = {
       secret: crypto.randomInt(1, 101),
       attempts: 0,
+      lastGuess: null,
       finished: false
     };
   }
 
   const game = req.session.userGame;
   game.attempts += 1;
+  game.lastGuess = guess;
 
   if (guess === game.secret) {
     game.finished = true;

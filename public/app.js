@@ -29,6 +29,15 @@ async function postJson(url, body) {
   return data;
 }
 
+async function getJson(url) {
+  const response = await fetch(url);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong.");
+  }
+  return data;
+}
+
 function setMode(mode) {
   Object.entries(panels).forEach(([name, panel]) => {
     panel.hidden = name !== mode;
@@ -58,6 +67,36 @@ function celebrate(panel) {
     piece.style.setProperty("--hue", hues[index % hues.length]);
     panel.append(piece);
     window.setTimeout(() => piece.remove(), 1200);
+  }
+}
+
+async function restoreGameState() {
+  try {
+    const state = await getJson("/api/state");
+    userAttempts.textContent = state.user.attempts;
+    aiAttempts.textContent = state.ai.attempts;
+
+    if (state.user.lastGuess !== null) {
+      userLastGuess.textContent = state.user.lastGuess;
+    }
+    if (state.user.status === "won") {
+      userMessage.textContent = "You already found it! Ready for another round? 🎉";
+    } else if (state.user.status === "playing") {
+      userMessage.textContent = "Your round is waiting for you—keep guessing! 🌷";
+    }
+
+    if (state.ai.guess !== null) {
+      aiCurrentGuess.textContent = state.ai.guess;
+    }
+    if (state.ai.status === "playing") {
+      aiMessage.textContent = `I was guessing ${state.ai.guess}. Is that your number? 🤔`;
+      setAiButtons(true);
+    } else if (state.ai.status === "won") {
+      aiMessage.textContent = `I found your number: ${state.ai.guess}! 🎊`;
+    }
+  } catch (error) {
+    userMessage.textContent = error.message;
+    aiMessage.textContent = error.message;
   }
 }
 
@@ -124,3 +163,5 @@ document.querySelector("#reset").addEventListener("click", async () => {
     aiMessage.textContent = error.message;
   }
 });
+
+restoreGameState();
